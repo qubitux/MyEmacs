@@ -75,7 +75,7 @@
         (expand-file-name "~/Blogs/hugo-blogs-contents"))
 
        ;; 判断 Arch home 主机（根据 hostname）
-       ((string= (system-name) "xiaoqu-arch_home")
+       ((string= (system-name) "xiaoqu-archhome")
         (expand-file-name "~/Blogs/hugo_endpoint"))
 
        ;; 判断 vmware Arch home 主机（根据 hostname）
