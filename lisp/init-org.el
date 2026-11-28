@@ -13,6 +13,7 @@
 (add-to-list 'load-path
              (expand-file-name "org-package"
                                (file-name-directory (or load-file-name buffer-file-name))))
+(require 'init-calfw)
 (require 'hugo-export-md-by-org-id)
 (require 'use-package)
 ;; ==========================
@@ -20,12 +21,26 @@
 			     '((C . t)
 			       (python . t)))
 ;; ==============================================
-;; org-modern make Org-mode ui perfect
+;; org-modern make Org-mode & Org-agenda UI perfect
 ;; ==============================================
 (use-package org-modern
   :ensure t
+  :custom
+  (org-modern-table nil)
+  (org-modern-todo nil)                 ; 不使用背景胶囊，保持纯文字高亮
+  (org-modern-label-border 0.2)
+  (org-modern-todo-faces
+   '(("TODO"  :foreground "#ea6962" :weight bold)
+     ("DOING" :foreground "#fabd2f" :weight bold)
+     ("WAIT"  :foreground "#82aaff" :weight bold)
+     ("DONE"  :foreground "#a9b665" :weight bold)
+     ("CANC"  :foreground "#928374" :strike-through t)))
+  (org-modern-priority-faces
+   '((?A :foreground "#ea6962" :weight bold)
+     (?B :foreground "#fabd2f" :weight bold)
+     (?C :foreground "#7daea3" :weight bold)))
   :config
-  (setq org-modern-table nil)
+  (set-face-attribute 'org-modern-label nil :height 0.85)
   :hook
   (org-mode . org-modern-mode)
   (org-agenda-finalize . org-modern-agenda))
@@ -52,7 +67,22 @@
 
    ;;标题缩进美化
   (setq org-startup-indented t)
-  (setq org-hide-emphasis-markers t)) ; 隐藏 * = / 等标记
+  (setq org-hide-emphasis-markers t) ; 隐藏 * = / 等标记
+
+  ;; 默认折叠隐藏所有抽屉（PROPERTIES、LOGBOOK、org-gcal 等）
+  (setq org-cycle-hide-drawer-startup t)
+  ;; 在通过 TAB 展开标题节点时，保持抽屉处于折叠状态
+  (add-hook 'org-cycle-hook #'org-cycle-hide-drawers))
+
+;; 彻底隐藏 Org 抽屉与繁琐属性（如 Google 日历 ID、ETag、Roam ID 等）
+(use-package org-tidy
+  :ensure t
+  :after org
+  :hook (org-mode . org-tidy-mode)
+  :config
+  ;; 抽屉隐藏后在标题末尾显示的淡雅小标记（如设为 "" 则完全无痕隐藏）
+  (setq org-tidy-properties-inline-symbol " ♯"))
+
 ;; ------------------------------
 ;; ox-hugo configuratio n
 ;; ------------------------------
@@ -230,11 +260,24 @@
          "CANC(c@)")))
 
 (setq org-todo-keyword-faces
-      '(("TODO" . (:foreground "#ff5555" :weight bold))
-        ("DOING" . (:foreground "#ffcc00" :weight bold))
-        ("WAIT" . (:foreground "#82aaff" :weight bold))
-        ("DONE" . (:foreground "#4ade80" :weight bold))
-        ("CANC" . (:foreground "#6c757d" :strike-through t))))
+      '(("TODO"  . (:foreground "#ea6962" :weight bold))
+        ("DOING" . (:foreground "#fabd2f" :weight bold))
+        ("WAIT"  . (:foreground "#82aaff" :weight bold))
+        ("DONE"  . (:foreground "#a9b665" :weight bold))
+        ("CANC"  . (:foreground "#928374" :strike-through t))))
+
+;; ------------------------------
+;; Org Agenda 排版与显示美化
+;; ------------------------------
+(setq org-agenda-prefix-format
+      '((agenda . " %i %-12:c%?-12t% s")
+        (todo   . " %i %-12:c ")
+        (tags   . " %i %-12:c ")
+        (search . " %i %-12:c ")))
+(setq org-agenda-block-separator ?─)
+(setq org-agenda-tags-column -80)
+(setq org-agenda-window-setup 'current-window)
+(setq org-agenda-restore-windows-after-quit t)
 
 ;; ------------------------------
 ;; 代码块渲染增强
@@ -325,6 +368,22 @@
 (add-hook 'org-mode-hook #'start-yas-wrap)
 ;; fold PEOPERTIES attribution
 (setq org-startup-folded t)
+
+  ;; 你所有文本块的清单 —— 记住块类型就靠它
+(defvar my/org-block-types
+  '("warning" "error" "note" "tip" "important" "caution")
+  "可用的 special block 类型列表。")
+
+(defun my/org-insert-special-block (type)
+  "插入一对 #+begin_TYPE / #+end_TYPE 块，TYPE 通过补全选择。"
+  (interactive
+   (list (completing-read "Block type: " my/org-block-types nil t)))
+  (insert (format "#+begin_%s\n\n#+end_%s" type type))
+  (forward-line -1)          ; 光标停在块内部空行
+  (end-of-line))
+
+(global-set-key (kbd "C-c b") #'my/org-insert-special-block)
+
 
 ;;;; ------------------------------
 ;; 配置提供

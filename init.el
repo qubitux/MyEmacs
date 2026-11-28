@@ -17,12 +17,47 @@
 (require 'init-theme)
 (require 'init-lsp)
 (require 'init-org)
+(require 'init-markdown)
 
 ;;(add-to-list 'load-path "~/.emacs.d/lisp/editor-packages/")
 ;;(require 'treemacs)
 ;;(require 'yasnippet)
 ;;
-;; gemini ai generator
+
+;;; Selection and Cursor Line
+
+;; Enable current line highlighting
+(global-hl-line-mode 1)
+
+;; Selected region
+(set-face-attribute 'region nil
+                    :foreground "#ebdbb2"
+                    :background "#504945")
+
+;; Current line: 使用温和背景色高亮，禁止下划线
+(set-face-attribute 'hl-line nil
+                    :background "#32302f"
+                    :underline nil
+                    :extend t)
+
+;; Cursor: 占据一个字符宽度的实心方块光标，不要下划线
+(setq-default cursor-type 'box)
+(setq-default cursor-in-non-selected-windows 'hollow)
+(set-face-attribute 'cursor nil
+                    :background "#bdae93")
+
+;; Evil 模式下（若开启）各状态也均保持为一个字符宽度的方块光标，杜绝下划线
+(with-eval-after-load 'evil
+  (setq evil-default-cursor 'box
+        evil-normal-state-cursor 'box
+        evil-insert-state-cursor 'box
+        evil-visual-state-cursor 'box
+        evil-motion-state-cursor 'box
+        evil-replace-state-cursor 'box
+        evil-operator-state-cursor 'box
+        evil-emacs-state-cursor 'box))
+
+
 ;; 定义一个标志位，防止重复加载
 (defvar my-gui-packages-loaded-p nil)
 
@@ -66,17 +101,16 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(custom-safe-themes
-   '("51fa6edfd6c8a4defc2681e4c438caf24908854c12ea12a1fbfd4d055a9647a3"
-     default))
+ '(ai-code-onboarding-seen t)
  '(font-use-system-font t)
  '(package-selected-packages
-   '(auctex cdlatex company consult-lsp doom-themes go-mode grip-mode
-	    gruvbox-theme haskell-mode impatient-mode lsp-haskell
-	    lsp-ui magit move-text org-appear org-download org-modern
-	    org-preview-html org-roam-ui ox-hugo pandoc-mode
-	    pyim-basedict python-mode rust-mode terminal-here treemacs
-	    vertico vterm yasnippet zig-mode))
+   '(ai-code auctex cdlatex company consult-lsp doom-themes flycheck
+	     go-mode grip-mode gruvbox-theme haskell-mode
+	     impatient-mode kaomel lsp-haskell lsp-ui magit move-text
+	     nix-mode org-appear org-download org-modern
+	     org-preview-html org-roam-ui ox-hugo pandoc-mode
+	     pyim-basedict python-mode rust-mode terminal-here
+	     treemacs vertico vterm yasnippet zig-mode))
  '(safe-local-variable-values
    '((org-roam-directory . "~/CPP_LEARNING/")
      (org-roam-db-location . "~/Obsidian/CPP_LEARNING/.org-roam.db")
@@ -87,5 +121,12 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(default ((t (:family "JetBrainsMono Nerd Font" :foundry "JB" :slant normal :weight regular :height 120 :width normal)))))
+ '(default ((t (:family "JetBrainsMono Nerd Font" :foundry "JB" :slant normal :weight regular :height 120 :width normal))))
+ '(markdown-header-face-1 ((t (:inherit (outline-1 bold) :height 1.4))))
+ '(markdown-header-face-2 ((t (:inherit (outline-2 bold) :height 1.3))))
+ '(markdown-header-face-3 ((t (:inherit (outline-3 bold) :height 1.2))))
+ '(markdown-header-face-4 ((t (:inherit (outline-4 bold) :height 1.1))))
+ '(markdown-header-face-5 ((t (:inherit (outline-5 bold) :height 1.05))))
+ '(markdown-header-face-6 ((t (:inherit (outline-6 bold) :height 1.0))))
+ '(markdown-inline-code-face ((((background dark)) :inherit fixed-pitch :background "#32302f" :foreground "#fabd2f") (((background light)) :inherit fixed-pitch :background "#ebdbb2" :foreground "#b57614") (t :inherit fixed-pitch :background "#3c3836" :foreground "#ebdbb2"))))
 (put 'set-goal-column 'disabled nil)

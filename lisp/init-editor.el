@@ -7,6 +7,8 @@
   (("M-p" . move-text-up)
    ("M-n" . move-text-down)))
 
+;; set-mark-command 绑定到 M-SPC（默认的 just-one-space 被覆盖）
+(global-set-key (kbd "M-SPC") 'set-mark-command)
 
 ;;----------------
 ;;avy like vim plugin EasyMotion plugin
@@ -119,5 +121,10 @@
 ;; use-package 触发的 (require '包名) 在 provide 执行前再次加载同一文件，
 ;; 报 "Recursive require"。同名包装文件已改名 init-*.el 规避。
 (require 'init-treemacs)
+
+(setq evil-want-integration t)
+(setq evil-want-keybinding nil)
+(require 'init-evil)
+(require 'init-ace-windows)
 (require 'init-yasnippet)
 (provide 'init-editor)
