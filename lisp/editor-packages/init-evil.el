@@ -12,20 +12,20 @@
     (kbd "C-k") #'evil-window-up
     (kbd "C-l") #'evil-window-right))
 
+(use-package treemacs-evil
+  :ensure t
+  :after (treemacs evil))
+
+(use-package evil-org
+  :ensure t
+  :after (org evil))
+
 (use-package evil-collection
   :after evil
   :ensure t
-  :config
-  (evil-collection-init))
-
-(use-package evil-surround
-  :after evil
-  :ensure t
-  :config
-  (global-evil-surround-mode))
-
-(use-package evil-easymotion
-  :ensure t
+  :custom
+  ;; 防止 evil-collection（尤其是 magit 模块）抢占你的 Ctrl+hjkl 切窗口快捷键
+  (evil-collection-key-blacklist '("C-h" "C-j" "C-k" "C-l"))
   :config
   (evilem-default-keybindings "SPC")) 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
