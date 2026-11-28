@@ -19,8 +19,8 @@
   :config
   (global-evil-surround-mode))
 
-;;(use-package evil-easymotion
-;;  :ensure t
-;;  :config
-;;  (evilem-default-keybindings "SPC")) 
+(use-package evil-easymotion
+  :ensure t
+  :config
+  (evilem-default-keybindings "SPC")) 
 (provide 'init-evil)
