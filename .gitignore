@@ -12,3 +12,11 @@ elpa/
 *secrets*.el
 oauth2-auto.plist
 
+/.cache
+/.lsp-session-v1
+/.org-generic-id-locations
+/.org-id-locations
+/org-roam.db
+/persist
+/request
+/transient
