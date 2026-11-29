@@ -5,7 +5,7 @@
 (use-package evil
   :ensure t
   :config
-  (evil-mode 1)
+  (evil-mode 0)
   (evil-define-key '(normal motion insert) 'global
     (kbd "C-h") #'evil-window-left
     (kbd "C-j") #'evil-window-down
@@ -27,7 +27,18 @@
   ;; 防止 evil-collection（尤其是 magit 模块）抢占你的 Ctrl+hjkl 切窗口快捷键
   (evil-collection-key-blacklist '("C-h" "C-j" "C-k" "C-l"))
   :config
-  (evilem-default-keybindings "SPC")) 
+  (evil-collection-init '(magit dired)))
+;;
+;;(use-package evil-surround
+;;  :after evil
+;;  :ensure t
+;;  :config
+;;  (global-evil-surround-mode))
+;;
+;;(use-package evil-easymotion
+;;  :ensure t
+;;  :config
+;;  (evilem-default-keybindings "SPC")) 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; 
 ;; cursor style in tty
@@ -52,3 +63,4 @@
 
 
 (provide 'init-evil)
+
