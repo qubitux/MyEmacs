@@ -127,7 +127,6 @@
 (require 'init-evil)
 (require 'init-ace-windows)
 (require 'init-yasnippet)
-(require 'init-corfu)
 (require 'init-orderless)
 (require 'init-embark)
 
