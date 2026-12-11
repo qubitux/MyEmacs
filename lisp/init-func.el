@@ -32,4 +32,54 @@
 
 ;; 示例：确保安装 fzf(程序名=rg，包名=rigrep)
 ;;(init-func-ensure-program "rg" "rigrep")
+
+(defun my/org-src-babel-eglot ()
+  "在 C-c ' 临时编辑窗口中为特定语言启动 Eglot"
+  (when (derived-mode-p 'python-mode 'python-ts-mode) ; 可按需添加其他语言
+    ;; 为临时 buffer 分配一个当前目录下的虚拟文件名，满足 LSP 协议要求
+    (unless buffer-file-name
+      (setq-local buffer-file-name
+                  (expand-file-name (format "org-src-tmp-%s.py" (md5 (buffer-name)))
+                                    default-directory)))
+    (eglot-ensure)))
+
+;; 进入 C-c ' 编辑模式时自动挂载
+(add-hook 'org-src-mode-hook #'my/org-src-babel-eglot)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;
+;;;self-define lifetime hooks
+;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defvar my/gui-setup-hook nil
+  "Trigger the hook after making a GUI first")
+
+(defvar my/terminal-setup-hook nil
+  "Trigger the hook after making a Termianl first")
+
+;; record the status for above two hooks. make sure triggered only once
+(defvar my/--gui-initialized nil)
+(defvar my/--terminal-initialized nil)
+
+(defun my/trigger-env-hooks (&optional frame)
+  "根据 FRAME 类型触发对应的环境钩子。"
+  (let ((target-frame (or frame (selected-frame))))
+    (if (display-graphic-p target-frame)
+        (unless my/--gui-initialized
+          (setq my/--gui-initialized t)
+          (with-selected-frame target-frame
+            (run-hooks 'my/gui-setup-hook)))
+      (unless my/--terminal-initialized
+        (setq my/--terminal-initialized t)
+        (with-selected-frame target-frame
+          (run-hooks 'my/terminal-setup-hook))))))
+
+;; 3. 挂载到 Emacs 启动与新建窗口流程
+(if (daemonp)
+    ;; Daemon 模式：等待 client 连接创建窗口时再判断并触发
+    (add-hook 'after-make-frame-functions #'my/trigger-env-hooks)
+  ;; 普通启动模式：Emacs 初始化完成后立即触发
+  (add-hook 'emacs-startup-hook #'my/trigger-env-hooks))
+
+
 (provide 'init-func)
